@@ -1341,6 +1341,12 @@ input,select{min-height:38px}
 .pmc-search-result .no{font-weight:800;color:#0f172a}.pmc-search-result .customer{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}.pmc-search-result .search-source{font-size:11px;color:#64748b;white-space:nowrap}.pmc-search-detail-box{width:min(760px,100%)}
 .pmc-search-detail-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}.pmc-search-detail-summary>div{display:flex;flex-direction:column;gap:4px;padding:10px 11px;background:#f8fafc;border:1px solid #e5eaf0;border-radius:9px}.pmc-search-detail-summary b{font-size:11px;color:#64748b}.pmc-search-detail-summary span{font-size:14px;font-weight:700;color:#172033;word-break:break-word}.pmc-search-detail-section h3{display:flex;align-items:center;gap:7px;margin:0 0 8px;font-size:15px}.pmc-search-detail-section h3 small{font-size:11px;color:#64748b;font-weight:600}.pmc-search-purchase-row{display:grid;grid-template-columns:1.1fr 1.4fr 1fr 1fr .9fr .9fr;gap:7px;align-items:center;padding:9px 10px;border:1px solid #e5eaf0;border-radius:9px;margin-bottom:7px;font-size:12px;color:#475569}.pmc-search-purchase-row>div:first-child{color:#0f172a;font-size:13px}.pmc-search-detail-empty{padding:18px;text-align:center;color:#64748b;background:#f8fafc;border-radius:9px}
 @media(max-width:760px){.mobile-version-badge{display:inline-flex;align-items:center;justify-content:center}.pmc-search-result{grid-template-columns:1fr auto;gap:4px 8px;padding:11px 10px}.pmc-search-result .no{grid-column:1}.pmc-search-result .status{grid-column:2;grid-row:1/3;align-self:start}.pmc-search-result .customer{grid-column:1;white-space:normal;line-height:1.35}.pmc-search-result .search-source{grid-column:1;font-size:10px}.pmc-search-detail-summary{grid-template-columns:1fr 1fr;gap:7px}.pmc-search-purchase-row{grid-template-columns:1fr 1fr;gap:6px 10px}.pmc-search-purchase-row>div:first-child{grid-column:1/-1}.pmc-search-detail-box{width:100%!important}}
+
+.gantt-image-preview-box{width:min(1180px,100%)}
+.gantt-image-preview-body{padding:14px 18px;max-height:72vh;overflow:auto;background:#f3f6fa}
+.gantt-image-preview-hint{font-size:13px;color:#475569;margin:0 0 10px}
+#ganttImagePreviewImg{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:#fff;border:1px solid #dbe2ea;border-radius:8px}
+@media(max-width:760px){.gantt-image-preview-body{padding:10px;max-height:68vh}#ganttImagePreviewImg{max-height:58vh}.gantt-image-preview-box{max-height:94vh}}
 </style>
 <style>
 
@@ -1799,7 +1805,7 @@ PMC 版本更新規則（每次發版必須遵守）：
 <aside class="sidebar">
 
   <div class="logo">
-    <div>PMC <span class="pmc-version-label">V3.58</span></div>
+    <div>PMC <span class="pmc-version-label">V3.59</span></div>
     <small>生產管理系統</small>
   </div>
 
@@ -1841,7 +1847,7 @@ PMC 版本更新規則（每次發版必須遵守）：
 
 
   <div class="top-actions">
-    <span class="mobile-version-badge pmc-version-label" aria-label="版本">V3.58</span>
+    <span class="mobile-version-badge pmc-version-label" aria-label="版本">V3.59</span>
     <span id="dataUpdatedAt" class="data-updated-badge" aria-label="資料更新時間">資料更新：—</span>
     <span id="dataStorageStatus" class="data-updated-badge" aria-live="polite" style="display:none"></span>
     <span id="permissionBadge" class="permission-badge">權限：訪客查詢</span>
@@ -5473,25 +5479,93 @@ function showFullOrderGantt(){
   renderGantt();
 }
 
+function closeGanttImagePreview(){
+  const modal=document.getElementById("ganttImagePreviewModal");
+  if(!modal)return;
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden","true");
+  document.body.style.overflow="";
+}
+
+function showGanttImagePreview(canvas,order){
+  let modal=document.getElementById("ganttImagePreviewModal");
+  if(!modal){
+    modal=document.createElement("div");
+    modal.id="ganttImagePreviewModal";
+    modal.className="modal hidden";
+    modal.setAttribute("aria-hidden","true");
+    modal.innerHTML=`
+      <div class="modalbox gantt-image-preview-box" role="dialog" aria-modal="true" aria-labelledby="ganttImagePreviewTitle">
+        <div class="modalhead">
+          <div>
+            <h2 id="ganttImagePreviewTitle" style="margin:0">甘特圖圖片預覽</h2>
+            <div id="ganttImagePreviewInfo" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+          </div>
+          <button class="btn secondary small" id="ganttImagePreviewClose" type="button" aria-label="關閉預覽">✕</button>
+        </div>
+        <div class="modalbody gantt-image-preview-body">
+          <div class="gantt-image-preview-hint">請先確認日期標籤、製程列與計畫／實際時程；確認無誤後再按「匯出圖片」。</div>
+          <img id="ganttImagePreviewImg" alt="甘特圖匯出圖片預覽">
+        </div>
+        <div class="modal-actions">
+          <button class="btn secondary" id="ganttImagePreviewCancel" type="button">取消</button>
+          <button class="btn" id="ganttImagePreviewExport" type="button">匯出圖片</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById("ganttImagePreviewClose").addEventListener("click",closeGanttImagePreview);
+    document.getElementById("ganttImagePreviewCancel").addEventListener("click",closeGanttImagePreview);
+    modal.addEventListener("click",function(event){if(event.target===modal)closeGanttImagePreview();});
+    document.getElementById("ganttImagePreviewExport").addEventListener("click",function(){
+      const current=window.__pmcGanttImagePreview;
+      if(!current?.canvas)return;
+      const button=this;
+      button.disabled=true;
+      current.canvas.toBlob(function(blob){
+        button.disabled=false;
+        if(!blob){alert("圖片產生失敗，請重新預覽後再試一次。");return;}
+        const url=URL.createObjectURL(blob);
+        const link=document.createElement("a");
+        link.href=url;
+        link.download=`PMC_Gantt_${current.orderNo}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},1000);
+        closeGanttImagePreview();
+      },"image/png");
+    });
+    document.addEventListener("keydown",function(event){
+      if(event.key==="Escape"&&!document.getElementById("ganttImagePreviewModal")?.classList.contains("hidden"))closeGanttImagePreview();
+    });
+  }
+  window.__pmcGanttImagePreview={canvas:canvas,orderNo:order.no};
+  document.getElementById("ganttImagePreviewInfo").textContent=`工單 ${order.no}｜${order.customer||""}｜${order.product||""}`;
+  document.getElementById("ganttImagePreviewImg").src=canvas.toDataURL("image/png");
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden","false");
+  document.body.style.overflow="hidden";
+}
+
 function exportGanttImage(){
   const no=document.getElementById("ganttOrder").value;
   const order=orders.find(o=>o.no===no);
   if(!order){
-    alert("請先選擇單一工單，再匯出甘特圖圖片。");
+    alert("請先選擇單一工單，再預覽甘特圖圖片。");
     return;
   }
   normalizeOrder(order);
   const start=parseDate(order.orderDate)||parseDate(order.schedule?.design?.start);
   const end=parseDate(order.schedule?.close?.end)||parseDate(order.due);
   if(!start||!end||end<=start){
-    alert("此工單缺少有效的訂單日期或結案日期，無法匯出圖片。");
+    alert("此工單缺少有效的訂單日期或結案日期，無法產生圖片預覽。");
     return;
   }
 
   const width=1400;
   const labelWidth=300;
   const timelineWidth=width-labelWidth-40;
-  const headerHeight=76;
+  const headerHeight=92;
   const rowHeight=44;
   const footerHeight=46;
   const height=headerHeight+PROCESS.length*rowHeight+footerHeight;
@@ -5510,40 +5584,34 @@ function exportGanttImage(){
   const toX=date=>timelineLeft+Math.max(0,Math.min(1,(date-start)/totalMs))*timelineWidth;
   const dateNodes=[0.25,0.5,0.75].map(r=>new Date(start.getTime()+totalMs*r));
   const nodes=[start,...dateNodes,end];
+  const rowsBottom=headerHeight+PROCESS.length*rowHeight;
 
+  // 標題區與日期標籤分層，避免日期文字和標題資訊互相干擾。
   ctx.fillStyle="#172033";
   ctx.fillRect(0,0,width,headerHeight);
   ctx.fillStyle="#ffffff";
   ctx.font="700 22px Microsoft JhengHei, sans-serif";
-  ctx.fillText("PMC 生產甘特圖",left,30);
+  ctx.fillText("PMC 生產甘特圖",left,29);
   ctx.font="14px Microsoft JhengHei, sans-serif";
-  ctx.fillText(`工單 ${order.no}｜${order.customer}｜${order.product}`,left,56);
-
-  ctx.fillStyle="#f7f9fc";
-  ctx.fillRect(left,headerHeight,timelineLeft-left,height-headerHeight-footerHeight);
-  ctx.fillStyle="#17212b";
+  ctx.fillText(`工單 ${order.no}｜${order.customer}｜${order.product}`,left,53);
+  ctx.fillStyle="#dbeafe";
   ctx.font="700 14px Microsoft JhengHei, sans-serif";
-  ctx.fillText("工單／製程",left+12,headerHeight-18);
-  ctx.fillStyle="#6b7785";
-  ctx.font="12px Microsoft JhengHei, sans-serif";
   nodes.forEach(function(date,index){
     const x=toX(date);
-    ctx.strokeStyle="#dfe5ec";
-    ctx.lineWidth=1;
-    ctx.beginPath();
-    ctx.moveTo(x,headerHeight);
-    ctx.lineTo(x,headerHeight+PROCESS.length*rowHeight);
-    ctx.stroke();
     ctx.textAlign=index===0?"left":index===nodes.length-1?"right":"center";
-    ctx.fillText(fmt(date),x,headerHeight-18);
+    ctx.fillText(fmt(date),x,79);
   });
   ctx.textAlign="left";
 
+  // 先繪製表格底色與列分隔線，再繪製日期垂直參考線，確保參考線不會被列底色蓋掉。
+  ctx.fillStyle="#f7f9fc";
+  ctx.fillRect(left,headerHeight,timelineLeft-left,rowsBottom-headerHeight);
   PROCESS.forEach(function(p,index){
     const y=headerHeight+index*rowHeight;
     ctx.fillStyle=index%2===0?"#ffffff":"#fbfcfe";
-    ctx.fillRect(left,y,width-left, rowHeight);
+    ctx.fillRect(timelineLeft,y,timelineWidth,rowHeight);
     ctx.strokeStyle="#dfe5ec";
+    ctx.lineWidth=1;
     ctx.beginPath();
     ctx.moveTo(left,y+rowHeight);
     ctx.lineTo(width-left,y+rowHeight);
@@ -5551,7 +5619,23 @@ function exportGanttImage(){
     ctx.fillStyle="#17212b";
     ctx.font="14px Microsoft JhengHei, sans-serif";
     ctx.fillText(`${order.no}｜${p.name}`,left+12,y+27);
+  });
 
+  nodes.forEach(function(date){
+    const x=toX(date);
+    ctx.save();
+    ctx.strokeStyle="#aebdce";
+    ctx.lineWidth=1.1;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    ctx.moveTo(x,headerHeight);
+    ctx.lineTo(x,rowsBottom);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  PROCESS.forEach(function(p,index){
+    const y=headerHeight+index*rowHeight;
     const planned=order.schedule?.[p.key];
     if(planned?.start&&planned?.end){
       const x1=toX(parseDate(planned.start)),x2=toX(parseDate(planned.end));
@@ -5577,19 +5661,8 @@ function exportGanttImage(){
   ctx.fillStyle="#17212b";
   ctx.fillText("實際",left+92,legendY);
 
-  canvas.toBlob(function(blob){
-    if(!blob)return;
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement("a");
-    link.href=url;
-    link.download=`PMC_Gantt_${order.no}.png`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  },"image/png");
+  showGanttImagePreview(canvas,order);
 }
-
 
 
 /* =========================================================
@@ -8931,7 +9004,7 @@ function closeOrderMoreModal(){
 
 <script id="pmc-version-sync">
 // 發版時只修改此處 PMC_APP_VERSION；電腦版與手機版標籤會自動同步。
-window.PMC_APP_VERSION = 'V3.58';
+window.PMC_APP_VERSION = 'V3.59';
 (function(){
   function syncPmcVersion(){
     document.querySelectorAll('.pmc-version-label').forEach(function(el){

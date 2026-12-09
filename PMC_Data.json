@@ -1,6 +1,6 @@
 {
   "version": "3.1",
-  "exportedAt": "2026-12-07T08:21:47.485Z",
+  "exportedAt": "2026-12-09T02:49:09.806Z",
   "source": "PMC central JSON",
   "orders": [
     {
@@ -749,6 +749,10 @@
         "electrical": {
           "start": "2026-11-02",
           "end": "2026-11-06"
+        },
+        "test": {
+          "start": "2026-11-06",
+          "end": "2026-12-08"
         }
       },
       "schedule": {
@@ -3194,9 +3198,9 @@
       "due": "2026-11-27",
       "priority": "維修",
       "initialStatus": "維修",
-      "status": "生產中",
+      "status": "已完成",
       "processMode": "auto",
-      "actualClose": "",
+      "actualClose": "2026-12-11",
       "durations": {
         "design": 1,
         "weld": 4,
@@ -3235,6 +3239,10 @@
         "purchase": {
           "start": "2026-11-10",
           "end": "2026-11-24"
+        },
+        "close": {
+          "start": "2026-11-24",
+          "end": "2026-12-11"
         }
       },
       "images": [
@@ -3326,9 +3334,9 @@
       "due": "2026-12-09",
       "priority": "維修",
       "initialStatus": "維修",
-      "status": "生產中",
+      "status": "已完成",
       "processMode": "auto",
-      "actualClose": "",
+      "actualClose": "2026-12-09",
       "durations": {
         "design": 1,
         "weld": 1,
@@ -3351,6 +3359,26 @@
         "outsourcing": {
           "start": "2026-11-11",
           "end": "2026-11-11"
+        },
+        "purchase": {
+          "start": "2026-11-11",
+          "end": "2026-12-07"
+        },
+        "assembly": {
+          "start": "2026-12-07",
+          "end": "2026-12-09"
+        },
+        "electrical": {
+          "start": "2026-12-09",
+          "end": "2026-12-09"
+        },
+        "test": {
+          "start": "2026-12-09",
+          "end": "2026-12-09"
+        },
+        "close": {
+          "start": "2026-12-09",
+          "end": "2026-12-09"
         }
       },
       "images": [
@@ -3415,9 +3443,9 @@
       "due": "2026-12-11",
       "priority": "維修",
       "initialStatus": "維修",
-      "status": "生產中",
+      "status": "已完成",
       "processMode": "auto",
-      "actualClose": "",
+      "actualClose": "2026-12-07",
       "durations": {
         "design": 1,
         "weld": 1,
@@ -3456,6 +3484,10 @@
         "test": {
           "start": "2026-12-04",
           "end": "2026-12-04"
+        },
+        "close": {
+          "start": "2026-12-04",
+          "end": "2026-12-07"
         }
       },
       "images": [
@@ -3765,7 +3797,7 @@
       "due": "2027-01-29",
       "priority": "一般",
       "initialStatus": "待生產",
-      "status": "待生產",
+      "status": "生產中",
       "processMode": "semi",
       "actualClose": "",
       "durations": {
@@ -3778,7 +3810,12 @@
         "test": 3,
         "close": 1
       },
-      "actual": {},
+      "actual": {
+        "design": {
+          "start": "2026-11-24",
+          "end": "2026-12-09"
+        }
+      },
       "images": [
         {
           "id": "img_1795672397151_409ftr1",
@@ -4377,7 +4414,7 @@
       "material": "41",
       "part": "PV312TX-BB010",
       "qty": 3,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4387,7 +4424,7 @@
       "material": "41",
       "part": "PV312TX-HH086",
       "qty": 2,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4397,7 +4434,7 @@
       "material": "41",
       "part": "PV312TX-HH087",
       "qty": 3,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4407,7 +4444,7 @@
       "material": "41",
       "part": "PV312TX-HH086",
       "qty": 3,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4417,7 +4454,7 @@
       "material": "41",
       "part": "PV312TX-HH087",
       "qty": 3,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4427,7 +4464,7 @@
       "material": "41",
       "part": "PV312TX-BB017",
       "qty": 3,
-      "status": "待到貨"
+      "status": "逾期"
     },
     {
       "supplier": "金大展(銑304)",
@@ -4436,6 +4473,26 @@
       "drawing": "升降機架",
       "material": "41",
       "part": "PV312TX-BB020",
+      "qty": 3,
+      "status": "逾期"
+    },
+    {
+      "supplier": "金大展(銑304)",
+      "no": "庫存機3台份",
+      "expected": "2026-12-16",
+      "drawing": "開袋夾爪固定架",
+      "material": "41",
+      "part": "PV312TX-BB004",
+      "qty": 3,
+      "status": "待到貨"
+    },
+    {
+      "supplier": "金大展(銑304)",
+      "no": "庫存機3台份",
+      "expected": "2026-12-16",
+      "drawing": "移載機架",
+      "material": "41",
+      "part": "PV312TX-BB003",
       "qty": 3,
       "status": "待到貨"
     },
