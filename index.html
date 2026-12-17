@@ -1313,6 +1313,14 @@ input,select{min-height:38px}
 #imageLightboxModal .image-lightbox-close{position:absolute;right:16px;top:12px;z-index:10!important}
 .order-photo-item img{object-fit:contain;background:#e2e8f0}
 .schedule-photo-btn{margin-left:6px;white-space:nowrap}
+/* V3.62：排程照片／日誌按鈕尺寸統一，日誌視窗只保留單一捲動區 */
+.schedule-log-btn{margin-left:6px;white-space:nowrap}
+.schedule-mobile-order-actions{display:flex;gap:8px;align-items:stretch;width:100%;margin-top:9px}
+.schedule-mobile-order-actions .schedule-mobile-photo,
+.schedule-mobile-order-actions .schedule-mobile-log{flex:1 1 0;min-width:0;width:auto;min-height:38px;margin:0;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+#orderLogViewModal .modalbox{display:flex;flex-direction:column;overflow:hidden;max-height:92vh}
+#orderLogViewModal .modalhead,#orderLogViewModal .modal-actions{flex:0 0 auto}
+#orderLogViewModal .modalbody{flex:1 1 auto;min-height:0;max-height:68vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
 @media(max-width:760px){
   #imageLightboxModal{padding:8px!important}
   #imageLightboxModal .image-lightbox-box{width:100%;height:92vh;max-height:92vh}
@@ -1475,7 +1483,6 @@ input,select{min-height:38px}
   .schedule-mobile-alert-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
   .schedule-mobile-alert-actions.has-rework{grid-template-columns:repeat(3,minmax(0,1fr))}
   .schedule-mobile-alert-actions .btn{min-height:36px!important;font-size:12px!important}
-  .schedule-mobile-photo{margin-top:9px;width:100%;min-height:38px}
 
   /* 排程卡片 */
   #scheduleSummary .alert{line-height:1.7;font-size:12px}
@@ -1793,6 +1800,7 @@ PMC 版本更新規則（每次發版必須遵守）：
 2. 請統一修改下方 PMC_APP_VERSION，不可只改其中一個畫面，也不可留下舊版號。
 3. 發版前搜尋整份 HTML 的 V3.xx，確認沒有版本標籤遺漏；歷史功能註解中的舊版本號可保留。
 4. 版本更新只改版本標籤與本次指定功能，不可順手刪改既有功能或版面。
+5. V3.60 新增工作追蹤中心；orderLogs 隨 PMC_Data.json 匯出／匯入，保留多工單關聯及追加追蹤歷程。
 -->
 <body>
 
@@ -1805,7 +1813,7 @@ PMC 版本更新規則（每次發版必須遵守）：
 <aside class="sidebar">
 
   <div class="logo">
-    <div>PMC <span class="pmc-version-label">V3.59</span></div>
+    <div>PMC <span class="pmc-version-label">V3.62</span></div>
     <small>生產管理系統</small>
   </div>
 
@@ -1817,6 +1825,7 @@ PMC 版本更新規則（每次發版必須遵守）：
   <button class="nav" data-page="schedule"><span class="ico">◫</span><span class="nav-text">生產排程</span></button>
   <button class="nav" data-page="gantt"><span class="ico">▥</span><span class="nav-text">甘特圖</span></button>
   <button class="nav" data-page="progress"><span class="ico">◉</span><span class="nav-text">生產進度</span></button>
+  <button class="nav" data-page="tracking"><span class="ico">☷</span><span class="nav-text">工作追蹤</span></button>
 
   <div class="nav-group-title">採購與系統</div>
   <button class="nav" data-page="purchase"><span class="ico">▣</span><span class="nav-text">採購管理</span></button>
@@ -1847,7 +1856,7 @@ PMC 版本更新規則（每次發版必須遵守）：
 
 
   <div class="top-actions">
-    <span class="mobile-version-badge pmc-version-label" aria-label="版本">V3.59</span>
+    <span class="mobile-version-badge pmc-version-label" aria-label="版本">V3.62</span>
     <span id="dataUpdatedAt" class="data-updated-badge" aria-label="資料更新時間">資料更新：—</span>
     <span id="dataStorageStatus" class="data-updated-badge" aria-live="polite" style="display:none"></span>
     <span id="permissionBadge" class="permission-badge">權限：訪客查詢</span>
@@ -2384,6 +2393,22 @@ PMC 版本更新規則（每次發版必須遵守）：
 <!-- =========================================================
      V3.43 驗退管理
 ========================================================= -->
+<section id="page-tracking" class="page">
+  <div class="page-intro"><div><b>工作追蹤中心</b><span>集中記錄多張工單的工作事項，並持續追加追蹤歷程。</span></div><button class="btn" id="trackingAddBtn" type="button">＋ 新增追蹤紀錄</button></div>
+  <div class="grid kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px">
+    <div class="card kpi"><div class="label">待追蹤</div><div class="value" id="trackingKpiPending">0</div></div>
+    <div class="card kpi"><div class="label">今日追蹤</div><div class="value" id="trackingKpiToday">0</div></div>
+    <div class="card kpi"><div class="label">已逾期</div><div class="value" id="trackingKpiOverdue">0</div></div>
+  </div>
+  <div class="card"><div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap"><input id="trackingSearch" type="search" placeholder="搜尋工單號碼／內容／類別" style="flex:1 1 220px;min-width:0"><select id="trackingFilter"><option value="全部">全部紀錄</option><option value="待追蹤">待追蹤</option><option value="今日追蹤">今日追蹤</option><option value="已逾期">已逾期</option><option value="已完成">已完成</option></select></div><div id="trackingList" style="display:grid;gap:10px;margin-top:12px"></div><div class="footer-note">追蹤紀錄會隨 PMC_Data.json 匯出／匯入同步；請定期匯出資料以同步其他裝置。</div></div>
+</section>
+<div id="trackingEditModal" class="modal hidden" aria-hidden="true"><div class="modalbox" style="width:min(760px,100%)"><div class="modalhead"><h2 id="trackingModalTitle" style="margin:0">新增追蹤紀錄</h2><button class="btn secondary small" id="trackingModalClose" type="button">✕</button></div><div class="modalbody">
+  <input id="trackingEditId" type="hidden"><div class="field"><label>關聯工單（可多選，按住 Ctrl／Command 可複選）</label><select id="trackingOrderNos" multiple size="5" style="width:100%;min-height:120px"></select><div class="footer-note">可輸入工單號碼快速定位；可同時選擇多張工單。</div><input id="trackingOrderSearch" type="search" placeholder="搜尋工單號碼／客戶／產品" style="width:100%;margin-top:7px"></div>
+  <div class="form-grid" style="margin-top:12px"><div class="field"><label>紀錄類別</label><select id="trackingCategory"><option>生產異常</option><option>採購追蹤</option><option>委外追蹤</option><option>廠商聯絡</option><option>客戶需求</option><option>交期異動</option><option>內部協調</option><option>其他</option></select></div><div class="field"><label>預計追蹤日期（選填）</label><input id="trackingFollowDate" type="date"></div></div>
+  <div class="field" style="margin-top:12px"><label>紀錄內容</label><textarea id="trackingContent" rows="4" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:10px" placeholder="輸入聯絡內容、異常狀況或待處理事項…"></textarea></div>
+ </div><div class="modal-actions"><button class="btn secondary" id="trackingModalCancel" type="button">取消</button><button class="btn" id="trackingSaveBtn" type="button">儲存紀錄</button></div></div></div>
+<div id="orderLogViewModal" class="modal hidden" aria-hidden="true"><div class="modalbox" role="dialog" aria-modal="true" style="width:min(760px,100%)"><div class="modalhead"><h2 id="orderLogViewTitle" style="margin:0">工單日誌追蹤</h2><button class="btn secondary small" type="button" onclick="closeOrderLogModal()">✕</button></div><div class="modalbody" id="orderLogViewBody" style="max-height:68vh;overflow:auto"></div><div class="modal-actions"><button class="btn secondary" type="button" onclick="closeOrderLogModal()">關閉</button></div></div></div>
+
 <section id="page-returns" class="page">
   <div class="page-intro">
     <div><b>驗退管理</b><span>異常登記 → 重製追蹤 → 重新驗收 → 結案；結案案件移出待處理清單，圖片依設定天數清理。</span></div>
@@ -2978,6 +3003,8 @@ let settingsDraftMode=scheduleMode;
 let purchaseRows=JSON.parse(localStorage.getItem("PMC_V3_PURCHASE_ROWS")||"[]");
 let outsourcingRows=JSON.parse(localStorage.getItem("PMC_V7_OUTSOURCING_ROWS")||"[]");
 let returnRecords=[];
+let orderLogs=[];
+try{orderLogs=JSON.parse(localStorage.getItem("PMC_ORDER_LOGS")||"[]");if(!Array.isArray(orderLogs))orderLogs=[];}catch(e){orderLogs=[];}
 let outsourcingStatusFilter="未回";
 let outsourcingFolderLabel="";
 let outsourcingSelectedFiles=[];
@@ -3392,6 +3419,8 @@ function applyServerData(data){
     outsourcingRows=data.outsourcingRows;
     try{localStorage.setItem("PMC_V7_OUTSOURCING_ROWS",JSON.stringify(outsourcingRows));}catch(error){console.warn("委外資料本機快取保存失敗：",error)}
   }
+
+  if(Array.isArray(data.orderLogs)){orderLogs=data.orderLogs;try{localStorage.setItem("PMC_ORDER_LOGS",JSON.stringify(orderLogs));}catch(error){console.warn("工作追蹤本機快取保存失敗：",error)}}
 
   if(Array.isArray(data.returnRecords)){
     returnRecords=data.returnRecords;
@@ -4466,7 +4495,7 @@ function renderMobileSchedule(order){
         <div class="schedule-mobile-metric"><small>預計交期</small><b>${esc(order.due||"—")}</b></div>
         <div class="schedule-mobile-metric"><small>交期狀態</small><b class="${dueClass?"danger-text":""}">${dueText}</b></div>
       </div>
-      ${(order.images||[]).length?`<button type="button" class="btn small secondary schedule-mobile-photo" onclick="openOrderPhotoModal('${esc(order.no)}')">照片 ${(order.images||[]).length}</button>`:""}
+      <div class="schedule-mobile-order-actions">${(order.images||[]).length?`<button type="button" class="btn small secondary schedule-mobile-photo" onclick="openOrderPhotoModal('${esc(order.no)}')">照片 ${(order.images||[]).length}</button>`:""}${orderLogs.some(r=>(r.orderNos||[]).includes(String(order.no)))?`<button type="button" class="btn small secondary schedule-mobile-log" onclick="openOrderLogModal('${esc(order.no)}')">日誌追蹤 ${orderLogs.filter(r=>(r.orderNos||[]).includes(String(order.no))).length}</button>`:""}</div>
     </div>
     <div class="schedule-mobile-timeline">
       <div class="schedule-mobile-title">製程排程</div>
@@ -4557,7 +4586,7 @@ function renderSchedule(){
         ${progressValue(order)}%
       </b>
 
-      ${(order.images||[]).length ? `<button class="btn small secondary schedule-photo-btn" type="button" onclick="openOrderPhotoModal('${esc(order.no)}')">照片 ${(order.images||[]).length}</button>` : ""}
+      ${(order.images||[]).length ? `<button class="btn small secondary schedule-photo-btn" type="button" onclick="openOrderPhotoModal('${esc(order.no)}')">照片 ${(order.images||[]).length}</button>` : ""}${orderLogs.some(r=>(r.orderNos||[]).includes(String(order.no))) ? `<button class="btn small secondary schedule-log-btn" type="button" onclick="openOrderLogModal('${esc(order.no)}')">日誌追蹤 ${orderLogs.filter(r=>(r.orderNos||[]).includes(String(order.no))).length}</button>` : ""}
 
     </div>
 
@@ -4700,6 +4729,7 @@ function clearProgressFilters(){
   if(search)search.value="";
   updateProgressFilterUI();
   renderProgress();
+  renderTracking();
 }
 
 function updateProgressFloatingHead(){
@@ -5855,6 +5885,7 @@ function showPage(page){
     gantt:"生產甘特圖",
 
     progress:"生產進度管理",
+    tracking:"工作追蹤中心",
 
     purchase:"採購管理",
 
@@ -6550,7 +6581,8 @@ async function exportData(){
     scheduleMode:scheduleMode,
     purchaseRows:purchaseRows,
     outsourcingRows:outsourcingRows,
-    returnRecords:returnRecords
+    returnRecords:returnRecords,
+    orderLogs:orderLogs
   };
 
   const blob=new Blob(
@@ -7000,6 +7032,31 @@ async function cleanupClosedOrderImages(options={}){
 function updateCurrentPhotoButton(){const b=document.getElementById("pmcCurrentPhotoBtn"),no=window.pmcCurrentOrderNo,o=findOrder(no);if(!b)return;if(o&&(o.images||[]).length){b.style.display="inline-block";b.textContent=`照片 ${o.images.length}`;b.dataset.currentPhoto=no;}else{b.style.display="none";b.dataset.currentPhoto="";}}
 
 /* =========================================================
+   V3.60 工作追蹤中心：總日誌＋多工單關聯＋持續追加追蹤
+   V3.62：排程照片／日誌按鈕對齊；日誌檢視視窗改為單一捲動區
+========================================================= */
+function openOrderLogModal(no){
+  const order=findOrder(no);if(!order)return;
+  const rows=orderLogs.filter(r=>(r.orderNos||[]).includes(String(no))).sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));
+  document.getElementById('orderLogViewTitle').textContent=`日誌追蹤｜${order.no}｜${order.customer||''}｜${order.product||''}`;
+  const body=document.getElementById('orderLogViewBody');
+  body.innerHTML=rows.length?rows.map(r=>{const overdue=r.status!=='已完成'&&r.followDate&&r.followDate<trackingToday();const state=r.status==='已完成'?'已完成':overdue?'已逾期':r.followDate===trackingToday()?'今日追蹤':'待追蹤';const updates=(r.updates||[]).map(u=>`<div style="margin-top:8px;padding:9px 11px;border-left:3px solid #cbd5e1;background:#f8fafc;border-radius:6px"><div class="footer-note">追加追蹤｜${esc(new Date(u.at).toLocaleString())}${u.followDate?'｜下次追蹤：'+esc(u.followDate):''}</div><div style="white-space:pre-wrap">${esc(u.content)}</div></div>`).join('');return `<article class="card" style="padding:12px 14px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(r.category||'其他')}</b><span class="badge ${r.status==='已完成'?'success':overdue?'danger':'warning'}">${state}</span></div><div class="footer-note" style="margin:5px 0 8px">建立：${esc(new Date(r.createdAt).toLocaleString())}${r.followDate?'｜預計追蹤：'+esc(r.followDate):''}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.content)}</div>${updates}</article>`;}).join(''):'<div class="empty">這張工單目前沒有日誌紀錄。</div>';
+  const m=document.getElementById('orderLogViewModal');m.classList.remove('hidden');m.setAttribute('aria-hidden','false');
+}
+function closeOrderLogModal(){const m=document.getElementById('orderLogViewModal');m.classList.add('hidden');m.setAttribute('aria-hidden','true');}
+
+function saveOrderLogs(){try{localStorage.setItem("PMC_ORDER_LOGS",JSON.stringify(orderLogs));}catch(e){console.warn("工作追蹤本機保存失敗",e);alert("工作追蹤無法保存至本機，請立即匯出 PMC_Data.json。");}}
+function trackingToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function trackingOpenEditor(id){if(!requireAdmin())return;const old=orderLogs.find(x=>x.id===id);document.getElementById('trackingEditId').value=old?.id||'';document.getElementById('trackingModalTitle').textContent=old?'編輯追蹤紀錄':'新增追蹤紀錄';const sel=document.getElementById('trackingOrderNos');const q=document.getElementById('trackingOrderSearch');q.value='';sel.innerHTML=(orders||[]).map(o=>`<option value="${esc(o.no)}">${esc(o.no)}｜${esc(o.customer||'')}｜${esc(o.product||'')}</option>`).join('');Array.from(sel.options).forEach(o=>o.selected=!!old?.orderNos?.includes(o.value));document.getElementById('trackingCategory').value=old?.category||'生產異常';document.getElementById('trackingFollowDate').value=old?.followDate||'';document.getElementById('trackingContent').value=old?.content||'';document.getElementById('trackingEditModal').classList.remove('hidden');document.getElementById('trackingEditModal').setAttribute('aria-hidden','false');}
+function trackingCloseEditor(){const m=document.getElementById('trackingEditModal');m.classList.add('hidden');m.setAttribute('aria-hidden','true');}
+function trackingSave(){if(!requireAdmin())return;const id=document.getElementById('trackingEditId').value,old=orderLogs.find(x=>x.id===id),orderNos=Array.from(document.getElementById('trackingOrderNos').selectedOptions).map(o=>o.value),content=document.getElementById('trackingContent').value.trim();if(!orderNos.length){alert('請至少選擇一張關聯工單。');return}if(!content){alert('請輸入紀錄內容。');return}const now=new Date().toISOString();if(old){old.orderNos=orderNos;old.category=document.getElementById('trackingCategory').value;old.followDate=document.getElementById('trackingFollowDate').value;old.content=content;old.updatedAt=now;}else{orderLogs.unshift({id:'LOG-'+Date.now().toString(36).toUpperCase(),orderNos,category:document.getElementById('trackingCategory').value,content,followDate:document.getElementById('trackingFollowDate').value,status:'待追蹤',createdAt:now,updatedAt:now,updates:[]});}saveOrderLogs();trackingCloseEditor();renderTracking();}
+function trackingAddUpdate(id){if(!requireAdmin())return;const r=orderLogs.find(x=>x.id===id);if(!r)return;const content=prompt('追加本次追蹤內容：');if(!content||!content.trim())return;const follow=prompt('下一次預計追蹤日期（YYYY-MM-DD，可留空）：',r.followDate||'');r.updates=r.updates||[];r.updates.push({content:content.trim(),at:new Date().toISOString(),followDate:follow||''});r.followDate=follow||'';r.status='待追蹤';r.updatedAt=new Date().toISOString();saveOrderLogs();renderTracking();}
+function trackingComplete(id){if(!requireAdmin())return;const r=orderLogs.find(x=>x.id===id);if(!r)return;r.status='已完成';r.completedAt=new Date().toISOString();r.updatedAt=r.completedAt;saveOrderLogs();renderTracking();}
+function trackingDelete(id){if(!requireAdmin())return;if(!confirm('確定刪除這筆追蹤紀錄及其追加歷程？'))return;orderLogs=orderLogs.filter(x=>x.id!==id);saveOrderLogs();renderTracking();}
+function renderTracking(){const list=document.getElementById('trackingList');if(!list)return;const today=trackingToday(),active=orderLogs.filter(x=>x.status!=='已完成');document.getElementById('trackingKpiPending').textContent=active.length;document.getElementById('trackingKpiToday').textContent=active.filter(x=>x.followDate===today).length;document.getElementById('trackingKpiOverdue').textContent=active.filter(x=>x.followDate&&x.followDate<today).length;const q=(document.getElementById('trackingSearch')?.value||'').trim().toLowerCase(),filter=document.getElementById('trackingFilter')?.value||'全部';let rows=[...orderLogs].sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));rows=rows.filter(r=>{const overdue=r.status!=='已完成'&&r.followDate&&r.followDate<today;const isToday=r.status!=='已完成'&&r.followDate===today;const hay=[...(r.orderNos||[]),r.category,r.content,...(r.updates||[]).map(x=>x.content)].join(' ').toLowerCase();return (!q||hay.includes(q))&&(filter==='全部'||filter===r.status||(filter==='今日追蹤'&&isToday)||(filter==='已逾期'&&overdue)||(filter==='待追蹤'&&r.status!=='已完成'));});list.innerHTML=rows.map(r=>{const overdue=r.status!=='已完成'&&r.followDate&&r.followDate<today;const badge=r.status==='已完成'?'已完成':overdue?'已逾期':r.followDate===today?'今日追蹤':'待追蹤';const nos=(r.orderNos||[]).map(n=>{const o=findOrder(n);return `<span class="badge">${esc(n)}｜${esc(o?.customer||'—')}｜${esc(o?.product||'—')}</span>`;}).join(' ');const updates=(r.updates||[]).map(u=>`<div style="margin-top:7px;padding:8px 10px;border-left:3px solid #cbd5e1;background:#f8fafc;border-radius:6px"><div class="footer-note">追加紀錄｜${esc(new Date(u.at).toLocaleString())}${u.followDate?'｜下次追蹤：'+esc(u.followDate):''}</div><div>${esc(u.content)}</div></div>`).join('');return `<article class="card" style="padding:13px 15px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(r.category||'其他')}</b>　<span class="badge ${r.status==='已完成'?'success':overdue?'danger':'warning'}">${badge}</span></div><span class="footer-note">建立：${esc(new Date(r.createdAt).toLocaleString())}</span></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin:8px 0">${nos}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.content)}</div>${r.followDate?`<div class="footer-note" style="margin-top:7px">預計追蹤：${esc(r.followDate)}</div>`:''}${updates}<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:11px">${isAdmin&&r.status!=='已完成'?`<button class="btn small" type="button" data-track-update="${esc(r.id)}">＋ 追加追蹤</button><button class="btn small success" type="button" data-track-done="${esc(r.id)}">完成</button>`:''}${isAdmin?`<button class="btn small secondary" type="button" data-track-edit="${esc(r.id)}">編輯</button><button class="btn small danger" type="button" data-track-delete="${esc(r.id)}">刪除</button>`:''}</div></article>`;}).join('')||'<div class="empty">目前沒有符合條件的追蹤紀錄</div>';}
+(function bindTracking(){document.addEventListener('click',e=>{const b=e.target.closest('[data-track-update],[data-track-done],[data-track-edit],[data-track-delete]');if(!b)return;if(b.dataset.trackUpdate)trackingAddUpdate(b.dataset.trackUpdate);else if(b.dataset.trackDone)trackingComplete(b.dataset.trackDone);else if(b.dataset.trackEdit)trackingOpenEditor(b.dataset.trackEdit);else if(b.dataset.trackDelete)trackingDelete(b.dataset.trackDelete);});document.addEventListener('DOMContentLoaded',()=>{document.getElementById('trackingAddBtn')?.addEventListener('click',()=>trackingOpenEditor());document.getElementById('trackingSaveBtn')?.addEventListener('click',trackingSave);['trackingModalClose','trackingModalCancel'].forEach(id=>document.getElementById(id)?.addEventListener('click',trackingCloseEditor));['trackingSearch','trackingFilter'].forEach(id=>document.getElementById(id)?.addEventListener('input',renderTracking));document.getElementById('trackingOrderSearch')?.addEventListener('input',e=>{const q=e.target.value.toLowerCase();Array.from(document.getElementById('trackingOrderNos').options).forEach(o=>o.hidden=!o.textContent.toLowerCase().includes(q));});});})();
+
+/* =========================================================
    RENDER ALL
 ========================================================= */
 
@@ -7038,7 +7095,7 @@ function doLogout(){isAdmin=false;sessionStorage.removeItem("PMC_V3_ADMIN_LOGIN"
 function updatePermissions(){
   const b=document.getElementById("permissionBadge");b.textContent=isAdmin?"權限：管理者":"權限：訪客查詢";b.classList.toggle("admin",isAdmin);
   document.getElementById("loginBtn").textContent=isAdmin?"登出":"登入";
-  ["openOrderBtn","orderQuickAddBtn","orderAddBtn","returnAddBtn","purchaseImportBtn","purchaseClearBtn","outsourcingChooseBtn","outsourcingScanPdfBtn","outsourcingScanTiffBtn","outsourcingClearBtn","resetBtn","exportBtn","saveProcessSettingsBtn"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=isAdmin?"inline-block":"none";});
+  ["openOrderBtn","orderQuickAddBtn","orderAddBtn","returnAddBtn","trackingAddBtn","purchaseImportBtn","purchaseClearBtn","outsourcingChooseBtn","outsourcingScanPdfBtn","outsourcingScanTiffBtn","outsourcingClearBtn","resetBtn","exportBtn","saveProcessSettingsBtn"].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=isAdmin?"inline-block":"none";});
   const note=document.getElementById("orderReadonlyNote");if(note)note.textContent=isAdmin?"管理者可新增／編輯／刪除":"訪客模式：僅查詢";
   const settingsNav=document.querySelector('.nav[data-page="settings"]');if(settingsNav)settingsNav.style.display=isAdmin?"":"none";
   if(window.pmcReturnRender)window.pmcReturnRender();
@@ -9004,7 +9061,7 @@ function closeOrderMoreModal(){
 
 <script id="pmc-version-sync">
 // 發版時只修改此處 PMC_APP_VERSION；電腦版與手機版標籤會自動同步。
-window.PMC_APP_VERSION = 'V3.59';
+window.PMC_APP_VERSION = 'V3.62';
 (function(){
   function syncPmcVersion(){
     document.querySelectorAll('.pmc-version-label').forEach(function(el){
